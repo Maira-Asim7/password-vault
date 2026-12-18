@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Password Vault</title>
+  <link rel="stylesheet" href="popup.css">
+  <!-- Everything is bundled inside the extension: no CDNs, no inline scripts. -->
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+
+<!-- Icon set (drawn inline, so nothing is downloaded) -->
+<svg class="sprite" aria-hidden="true">
+  <defs>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.9 0 3.6-.6 5-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
+  </defs>
+</svg>
+
+<!-- Big vault dial behind everything (drawn by popup.js) -->
+<svg id="dial" viewBox="-200 -200 400 400" aria-hidden="true">
+  <g fill="none" class="dial-stroke">
+    <circle r="196" stroke-width="3"/><circle r="186" stroke-width=".8"/>
+    <circle r="124" stroke-width="2"/><circle r="116" stroke-width=".6"/>
+  </g>
+  <g id="dial-rivets" class="dial-fill"></g>
+  <g id="dial-ring" class="dial-stroke dial-fill" stroke-width="1"></g>
+  <g id="dial-handle" class="dial-stroke" stroke-width="5" fill="none" stroke-linecap="round">
+    <g id="dial-spokes"></g><circle r="24" class="dial-hub"/><circle r="10" class="dial-fill" stroke="none"/>
+  </g>
+</svg>
+
+<div id="toasts" aria-live="polite"></div>
+
+<!-- ============ LOADING ============ -->
+<section id="screen-loading" class="screen center">
+  <div class="spinner"></div>
+  <p class="muted small">Opening vault…</p>
+</section>
+
+<!-- ============ CREATE / UNLOCK ============ -->
+<section id="screen-auth" class="screen center hidden">
+  <img src="images/logo.png" class="auth-logo" alt="Password Vault">
+  <p id="auth-sub" class="muted small center-text"></p>
+  <form id="auth-form" class="auth-form" autocomplete="off">
+    <div class="input-wrap">
+      <input id="auth-master" type="password" class="field mono" placeholder="Master password" spellcheck="false" required>
+      <button type="button" class="eye" data-eye="auth-master" title="Show / hide"><svg><use href="#i-eye"/></svg></button>
+    </div>
+    <input id="auth-confirm" type="password" class="field mono hidden" placeholder="Confirm master password" spellcheck="false">
+    <div id="auth-meter" class="meter-block hidden">
+      <div class="meter"><div id="auth-bar"></div></div>
+      <div id="auth-label" class="meter-label">—</div>
+      <p class="hint">At least 10 characters and a strength of “Fair” or better.</p>
+    </div>
+    <p id="auth-err" class="err" role="alert"></p>
+    <button id="auth-btn" class="btn btn-gold wide" type="submit">Unlock</button>
+  </form>
+  <p class="fine center-text">Your master password is never stored. If you forget it, the vault cannot be recovered.</p>
+</section>
+
+<!-- ============ APP ============ -->
+<section id="screen-app" class="screen hidden">
+  <header class="topbar">
+    <img src="icons/icon64.png" class="brand-icon" alt="">
+    <div class="brand">
+      <div class="brand-name">Password Vault</div>
+      <div class="brand-status"><span class="dot"></span>Unlocked</div>
+    </div>
+    <button id="menu-btn" class="icon-btn" title="Backup &amp; about"><svg><use href="#i-dots"/></svg></button>
+    <button id="lock-btn" class="btn btn-silver small-btn" title="Lock now"><svg><use href="#i-lock"/></svg>Lock</button>
+  </header>
+
+  <!-- Login for the website in the current tab -->
+  <div id="site-card" class="site-card hidden">
+    <div class="site-head"><svg class="ico"><use href="#i-globe"/></svg><span id="site-host"></span></div>
+    <div id="site-list"></div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" data-tab="vault"><svg><use href="#i-key"/></svg>Passwords</button>
+    <button class="tab" data-tab="audit"><svg><use href="#i-shield"/></svg>Health<span id="badge" class="badge hidden">0</span></button>
+    <button class="tab" data-tab="checker"><svg><use href="#i-gauge"/></svg>Checker</button>
+  </nav>
+
+  <main class="pages">
+    <!-- Passwords -->
+    <div id="page-vault" class="page">
+      <div class="stats">
+        <div class="stat"><span>Saved</span><b id="st-total">0</b></div>
+        <div class="stat"><span>Need attention</span><b id="st-weak" class="amber">0</b></div>
+        <div class="stat"><span>Strong</span><b id="st-strong" class="green">0</b></div>
+      </div>
+      <div class="input-wrap search">
+        <svg class="lead"><use href="#i-search"/></svg>
+        <input id="search" class="field" placeholder="Search your accounts" spellcheck="false" autocomplete="off">
+        <button id="search-clear" class="eye hidden" type="button" title="Clear"><svg><use href="#i-x"/></svg></button>
+      </div>
+      <div id="trie-note" class="note mono"></div>
+      <div id="list" class="list"></div>
+      <div id="empty" class="empty hidden">
+        <p class="strong-text">Nothing here yet</p>
+        <p class="muted small">Add your first account, or clear the search.</p>
+      </div>
+    </div>
+
+    <!-- Health check (MinHeap) -->
+    <div id="page-audit" class="page hidden">
+      <h2>Password health</h2>
+      <p class="muted small">Weakest and oldest passwords come first, so you know what to change next.</p>
+      <div id="audit-list" class="audit-list"></div>
+    </div>
+
+    <!-- Strength checker -->
+    <div id="page-checker" class="page hidden">
+      <h2>Strength checker</h2>
+      <p class="muted small">Nothing you type here is saved.</p>
+      <div class="input-wrap">
+        <input id="c-in" type="password" class="field mono" placeholder="Type a password to test" spellcheck="false" autocomplete="off">
+        <button type="button" class="eye" data-eye="c-in" title="Show / hide"><svg><use href="#i-eye"/></svg></button>
+      </div>
+      <div class="meter big"><div id="c-bar"></div></div>
+      <div class="row-between small"><span id="c-label">—</span><span class="muted">Entropy: <b id="c-bits" class="mono gold-text">0</b> bits</span></div>
+      <ul id="c-issues" class="issues"></ul>
+    </div>
+  </main>
+
+  <button id="add-btn" class="btn btn-gold fab"><svg><use href="#i-plus"/></svg>Add</button>
+  <footer class="credits">Maira Asim · Hafsa Noor · Marwa Nadeem</footer>
+</section>
+
+<!-- ============ ADD / CHANGE SHEET (with generator) ============ -->
+<div id="sheet-entry" class="sheet-backdrop hidden">
+  <form id="entry-form" class="sheet" autocomplete="off">
+    <div class="sheet-head">
+      <h3 id="entry-title">Add login</h3>
+      <button type="button" class="icon-btn" data-close title="Close"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <label class="lbl" for="e-domain">Website</label>
+    <input id="e-domain" class="field mono" placeholder="github.com" spellcheck="false" required>
+    <label class="lbl" for="e-user">Username / email</label>
+    <input id="e-user" class="field" spellcheck="false" required>
+    <label class="lbl" for="e-pass">Password</label>
+    <div class="input-wrap">
+      <input id="e-pass" type="password" class="field mono" spellcheck="false" required>
+      <button type="button" class="eye" data-eye="e-pass" title="Show / hide"><svg><use href="#i-eye"/></svg></button>
+    </div>
+    <div class="meter"><div id="e-bar"></div></div>
+    <div id="e-label" class="meter-label">—</div>
+
+    <!-- Password generator: shown whenever a website password is being set -->
+    <div class="generator">
+      <div class="gen-head"><svg class="ico gold-text"><use href="#i-spark"/></svg>Generator</div>
+      <div class="gen-preview">
+        <span id="g-out" class="mono"></span>
+        <button type="button" id="g-again" class="icon-btn" title="Generate another"><svg><use href="#i-rotate"/></svg></button>
+      </div>
+      <div class="gen-row">
+        <label for="g-len" class="small">Length <b id="g-len-val" class="mono">20</b></label>
+        <input id="g-len" type="range" min="8" max="64" value="20">
+      </div>
+      <div class="chips">
+        <label class="chip"><input type="checkbox" id="g-up" checked><span>A–Z</span></label>
+        <label class="chip"><input type="checkbox" id="g-lo" checked><span>a–z</span></label>
+        <label class="chip"><input type="checkbox" id="g-di" checked><span>0–9</span></label>
+        <label class="chip"><input type="checkbox" id="g-sy" checked><span>!@#</span></label>
+      </div>
+      <button type="button" id="g-use" class="btn btn-silver wide">Use this password</button>
+    </div>
+
+    <p id="entry-err" class="err" role="alert"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-gold">Save</button>
+    </div>
+  </form>
+</div>
+
+<!-- ============ MENU SHEET ============ -->
+<div id="sheet-menu" class="sheet-backdrop hidden">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>Backup &amp; about</h3>
+      <button type="button" class="icon-btn" data-close title="Close"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <p class="muted small">A backup file stays encrypted. You need the same master password to open it.</p>
+    <button id="export-btn" class="btn btn-silver wide"><svg><use href="#i-download"/></svg>Export encrypted backup</button>
+    <label class="btn btn-silver wide file-btn"><svg><use href="#i-upload"/></svg>Import backup<input id="import-file" type="file" accept=".json,application/json"></label>
+    <div class="about">
+      <div class="about-title">Password Vault <span id="version" class="muted"></span></div>
+      <p class="small muted">Data Structures project. C++ HashTable, Trie and MinHeap compiled to WebAssembly. Encrypted with AES-256-GCM and stored only on this device.</p>
+      <p class="small">Maira Asim · Hafsa Noor · Marwa Nadeem</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CONFIRM SHEET ============ -->
+<div id="sheet-confirm" class="sheet-backdrop hidden">
+  <div class="sheet narrow">
+    <h3 id="confirm-title">Are you sure?</h3>
+    <p id="confirm-text" class="muted small"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-ghost" id="confirm-no">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirm-yes">Delete</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

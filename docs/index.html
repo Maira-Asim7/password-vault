@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Password Vault · Encrypted password manager &amp; strength analyzer</title>
+  <meta name="description" content="Password Vault is a browser extension that keeps your passwords encrypted on your own device. Built in C++ with a hash table, trie and min-heap.">
+  <link rel="icon" href="favicon.png">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="home" href="index.html"><img src="favicon.png" alt="">Password Vault</a>
+    <div class="links"><a href="privacy.html">Privacy</a><a href="https://github.com/Maira-Asim7/password-vault">Source code</a></div>
+  </nav>
+
+  <div class="hero">
+    <img class="logo" src="logo.png" alt="Password Vault logo">
+    <div class="kicker" style="margin-top:18px">Password vault &amp; strength analyzer</div>
+    <h1>Your passwords, locked on your device.</h1>
+    <p class="lead">A browser extension for Microsoft Edge and Google Chrome. Everything is encrypted with AES-256-GCM and stored only on your computer: no account, no cloud, no tracking.</p>
+    <!-- Replace the first link with the Edge Add-ons listing once it is approved. -->
+    <a class="btn" href="https://github.com/Maira-Asim7/password-vault#install">Install</a>
+    <a class="btn ghost" href="https://github.com/Maira-Asim7/password-vault">View source</a>
+    <img class="shot" src="preview.jpg" alt="Password Vault popup showing saved logins">
+  </div>
+
+  <h2>What it does</h2>
+  <div class="grid">
+    <div class="card"><h3>Encrypted vault</h3><p>Save website logins. The whole vault is encrypted with a key made from your master password, which is never stored.</p></div>
+    <div class="card"><h3>Password generator</h3><p>When you save or change a website password, get an unbiased random one of any length and character mix.</p></div>
+    <div class="card"><h3>Search as you type</h3><p>Find any saved website instantly. The login for the site you are on appears at the top.</p></div>
+    <div class="card"><h3>Health check</h3><p>See your weakest and oldest passwords first, so you know what to change next.</p></div>
+    <div class="card"><h3>Strength checker</h3><p>Score, entropy in bits, and clear advice for any password you type.</p></div>
+    <div class="card"><h3>Auto-lock</h3><p>Locks when the popup closes, after 5 idle minutes, and pauses after 5 wrong master passwords.</p></div>
+  </div>
+
+  <h2>How it is built</h2>
+  <p>The core is written in C++ and compiled to WebAssembly with Emscripten, so it runs inside the browser.</p>
+  <table>
+    <tr><th>Data structure</th><th>Used for</th><th>Cost</th></tr>
+    <tr><td>Hash table (separate chaining, FNV-1a)</td><td>Store and look up each login by website</td><td>O(1) average</td></tr>
+    <tr><td>Trie</td><td>Search websites by prefix as you type</td><td>O(length of prefix + results)</td></tr>
+    <tr><td>Min-heap</td><td>Rank accounts by strength and age for the health check</td><td>O(n) build, O(log n) per item</td></tr>
+  </table>
+  <p class="muted">Encryption uses the browser's Web Crypto: PBKDF2-SHA256 with 600,000 iterations and AES-256-GCM.</p>
+
+  <h2>Team</h2>
+  <p>Maira Asim · Hafsa Noor · Marwa Nadeem</p>
+
+  <footer><a href="privacy.html">Privacy policy</a> · <a href="https://github.com/Maira-Asim7/password-vault/issues">Report a problem</a></footer>
+</div>
+</body>
+</html>

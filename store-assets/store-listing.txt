@@ -1,0 +1,120 @@
+PASSWORD VAULT — TEXT TO PASTE INTO MICROSOFT EDGE PARTNER CENTER
+=================================================================
+(The Chrome Web Store section is at the bottom.)
+
+Package to upload:  release\password-vault-1.0.0.zip
+
+-----------------------------------------------------------------
+AVAILABILITY
+-----------------------------------------------------------------
+Visibility:  Public
+Markets:     All markets (leave the default)
+
+-----------------------------------------------------------------
+PROPERTIES
+-----------------------------------------------------------------
+Category:                Productivity
+Website:                 https://maira-asim7.github.io/password-vault/
+Support contact detail:  https://github.com/Maira-Asim7/password-vault/issues
+Mature content:          leave unticked
+
+-----------------------------------------------------------------
+PRIVACY
+-----------------------------------------------------------------
+Single purpose description:
+A password manager that stores the user's website logins encrypted on their own device, helps them create strong passwords, and checks how strong their passwords are.
+
+Permission justification — storage:
+Saves the user's encrypted password vault and the wrong-password counter in the browser's local extension storage on the user's own device. Nothing is synced or sent anywhere.
+
+Permission justification — activeTab:
+When the user clicks the toolbar icon, the extension reads the address of the current tab once, to show the login saved for that website. The address is not stored or transmitted, and no page content is read.
+
+Are you using remote code?
+No, I am not using remote code.
+(All code, including the WebAssembly file, is inside the package.)
+
+Data usage — tick:
+[x] Authentication information   (the usernames and passwords the user chooses to save)
+Leave every other data type unticked.
+Then tick all three certifications:
+[x] I do not sell or transfer user data to third parties, outside of the approved use cases
+[x] I do not use or transfer user data for purposes that are unrelated to my item's single purpose
+[x] I do not use or transfer user data to determine creditworthiness or for lending purposes
+
+Privacy policy URL:
+https://maira-asim7.github.io/password-vault/privacy.html
+
+-----------------------------------------------------------------
+STORE LISTING (language: English)
+-----------------------------------------------------------------
+Extension name:     comes from manifest.json ("Password Vault")
+Short description:  comes from manifest.json
+
+Description (paste all of this):
+
+Password Vault keeps your website logins encrypted on your own device. There is no account to create, no cloud, no ads and no tracking: your passwords never leave your computer.
+
+FEATURES
+• Encrypted vault: save the website, username and password for each account. Everything is encrypted with AES-256-GCM, using a key made from your master password with PBKDF2-SHA256 (600,000 iterations). Your master password is never stored.
+• Password generator: whenever you save or change a website password, get a strong random password. Choose the length (8 to 64) and which character types to use.
+• This site: the login for the website you are on appears at the top, ready to copy.
+• Search as you type: find any saved website instantly.
+• Health check: see your weakest and oldest passwords first, so you know what to change next.
+• Strength checker: get a score, the entropy in bits and clear advice for any password.
+• Auto-lock: the vault locks when the popup closes or after 5 idle minutes, and unlocking pauses for 30 seconds after 5 wrong master passwords.
+• Encrypted backup: export your vault to a file and import it on another computer.
+
+HOW IT IS BUILT
+The core is written in C++ and compiled to WebAssembly. It uses a hash table to store logins, a trie for prefix search, and a min-heap to rank passwords by strength and age. Encryption uses the browser's built-in Web Crypto.
+
+PRIVACY
+Only two permissions are used: storage, to keep the encrypted vault on your device, and activeTab, to read the current tab's address when you open the popup. The extension makes no network requests.
+
+IMPORTANT
+If you forget your master password, your vault cannot be recovered. Use "Export encrypted backup" to keep a copy.
+
+A Data Structures project by Maira Asim, Hafsa Noor and Marwa Nadeem.
+Privacy policy: https://maira-asim7.github.io/password-vault/privacy.html
+
+(That description is about 1,860 characters; Edge needs at least 250.)
+
+Extension logo (required):        store-logo-300x300.png
+Small promotional tile:           promo-small-440x280.png
+Large promotional tile:           promo-large-1400x560.png
+Screenshots (Edge allows up to 6): screenshot-1.png ... screenshot-6.png
+YouTube video:                    leave empty
+Search terms (max 7, 30 characters each):
+password manager
+password vault
+password generator
+password strength
+encrypted passwords
+offline password manager
+password checker
+
+-----------------------------------------------------------------
+NOTES FOR CERTIFICATION (Submit page)
+-----------------------------------------------------------------
+No account or login is needed. To test: click the toolbar icon, create any master password (at least 10 characters with mixed character types, e.g. Test-Vault#2026), click "+ Add" to save a login (the password generator appears in that form), then try Search, Health and Checker. All data is encrypted and stored locally with chrome.storage.local; the extension makes no network requests. vault_core.wasm is compiled from C++ source included in our public repository: https://github.com/Maira-Asim7/password-vault
+
+
+=================================================================
+CHROME WEB STORE (later) — what is different
+=================================================================
+Store listing tab:
+  Description:          same as above
+  Category:             Productivity → Tools (or Workflow & Planning)
+  Store icon:           extension\icons\icon128.png  (128x128)
+  Screenshots:          screenshot-1.png ... screenshot-5.png  (Chrome allows up to 5)
+  Small promo tile:     promo-small-440x280.png
+  Marquee promo tile:   optional (Chrome uses 1400x560: promo-large-1400x560.png)
+  Official URL / Homepage: https://maira-asim7.github.io/password-vault/
+  Support URL:          https://github.com/Maira-Asim7/password-vault/issues
+
+Privacy practices tab:
+  Single purpose:       same text as above
+  Permission justifications: same text as above (storage, activeTab)
+  Remote code:          No
+  Data usage:           tick "Authentication information" and the three certifications
+  Privacy policy URL:   same as above

@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Password Vault",
+  "short_name": "Password Vault",
+  "version": "1.0.0",
+  "description": "Password vault and strength analyzer. Encrypted and stored only on your device. By Maira Asim, Hafsa Noor & Marwa Nadeem.",
+  "author": "Maira Asim, Hafsa Noor, Marwa Nadeem",
+  "minimum_chrome_version": "103",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "64": "icons/icon64.png",
+    "96": "icons/icon96.png",
+    "128": "icons/icon128.png",
+    "256": "icons/icon256.png"
+  },
+  "action": {
+    "default_title": "Password Vault",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "24": "icons/icon24.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "64": "icons/icon64.png"
+    }
+  },
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}
