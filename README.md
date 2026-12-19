@@ -1,7 +1,7 @@
 ## Install
 
 Password Vault is live on the Microsoft Edge Add-ons store:
-**[Install Password Vault on Microsoft Edge](https://microsoftedge.microsoft.com/addons/detail/kfhiembanlcdffllfgnbgmjfioolklh)**
+**[Install Password Vault on Microsoft Edge](https://microsoftedge.microsoft.com/addons/detail/password-vault/kfhiembanlcdfflllfgnbgmjfioolklh)**
 
 # Password Vault
 
